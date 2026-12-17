@@ -428,6 +428,7 @@ For a given string, check whether it is a palindrome string or not.
 2. If they match, recurse on the inner substring (`start + 1`, `end - 1`).
 3. Base case: if `start >= end`, all pairs matched -- return true.
 
+**Java:**
 ```java
 public class Test {
     public static void main(String[] args) {
@@ -445,6 +446,25 @@ public class Test {
 }
 ```
 
+**C++:**
+```cpp
+#include <iostream>
+#include <string>
+
+bool isPalindrome(const std::string& str, int start, int end) {
+    if (start >= end) {
+        return true;
+    }
+    return str[start] == str[end] && isPalindrome(str, start + 1, end - 1);
+}
+
+int main() {
+    std::string str = "abbcbba";
+    std::cout << std::boolalpha
+              << isPalindrome(str, 0, static_cast<int>(str.length()) - 1) << '\n';
+}
+```
+
 **⚡ Time Complexity:** O(n)      
 **💾 Space Complexity:** O(n)
 
@@ -457,10 +477,24 @@ The same check without recursion: two pointers move inward from both ends. For a
 2. Compare the characters at `begin` and `end`; if they differ, return `false`.
 3. Move both pointers inward; repeat until they cross.
 
+**Java:**
 ```java
 private static boolean isPalindrome(String s) {
     for (int begin = 0, end = s.length() - 1; begin < end; begin++, end--) {
         if (s.charAt(begin) != s.charAt(end)) {
+            return false;
+        }
+    }
+    return true;
+}
+```
+
+**C++:**
+```cpp
+bool isPalindrome(const std::string& s) {
+    for (int begin = 0, end = static_cast<int>(s.length()) - 1;
+         begin < end; ++begin, --end) {
+        if (s[begin] != s[end]) {
             return false;
         }
     }
@@ -506,6 +540,7 @@ Because `substring()` creates a new string on every recursive call, which increa
 
 Substring approach (inefficient):
 
+**Java:**
 ```java
 boolean isPalindrome(String s) {
     if (s.length() <= 1) return true;
@@ -514,12 +549,31 @@ boolean isPalindrome(String s) {
 }
 ```
 
+**C++:**
+```cpp
+bool isPalindrome(const std::string& s) {
+    if (s.length() <= 1) return true;
+    return s.front() == s.back()
+           && isPalindrome(s.substr(1, s.length() - 2));
+}
+```
+
 Index-based approach (recommended):
 
+**Java:**
 ```java
 boolean isPalindrome(String s, int start, int end) {
     if (start >= end) return true;
     return s.charAt(start) == s.charAt(end)
+           && isPalindrome(s, start + 1, end - 1);
+}
+```
+
+**C++:**
+```cpp
+bool isPalindrome(const std::string& s, int start, int end) {
+    if (start >= end) return true;
+    return s[start] == s[end]
            && isPalindrome(s, start + 1, end - 1);
 }
 ```
@@ -531,6 +585,7 @@ boolean isPalindrome(String s, int start, int end) {
 <details>
 <summary>💻 LeetCode 125 — Valid Palindrome (Iterative, O(1) space)</summary>
 
+**Java:**
 ```java
 class Solution {
     public boolean isPalindrome(String s) {
@@ -545,6 +600,30 @@ class Solution {
         return true;
     }
 }
+```
+
+**C++:**
+```cpp
+#include <cctype>
+#include <string>
+
+class Solution {
+public:
+    bool isPalindrome(std::string s) {
+        int i = 0, j = static_cast<int>(s.length()) - 1;
+        while (i < j) {
+            while (i < j && !std::isalnum(static_cast<unsigned char>(s[i]))) ++i;
+            while (i < j && !std::isalnum(static_cast<unsigned char>(s[j]))) --j;
+            if (std::tolower(static_cast<unsigned char>(s[i])) !=
+                std::tolower(static_cast<unsigned char>(s[j]))) {
+                return false;
+            }
+            ++i;
+            --j;
+        }
+        return true;
+    }
+};
 ```
 
 ---
@@ -570,14 +649,29 @@ public class Test {
         System.out.println(sumOfDigits(251, 0)); // 8
     }
 
-    private static int sumOfDigits(int n, int count) {
+    private static int sumOfDigits(int n, int sum) {
         if (n == 0) {
-            return count;
+            return sum;
         }
-        return sumOfDigits(n / 10, count + (n % 10));
+        return sumOfDigits(n / 10, sum + (n % 10));
     }
 }
 ```
+
+### Simple Explanation
+
+Think of `sum` as a running total. Each call takes the last digit from `n`, adds it to `sum`, then removes that digit from `n`.
+
+For `sumOfDigits(251, 0)`:
+
+| Call | Digit added | Next call |
+|---|---:|---|
+| `sumOfDigits(251, 0)` | 1 | `sumOfDigits(25, 1)` |
+| `sumOfDigits(25, 1)` | 5 | `sumOfDigits(2, 6)` |
+| `sumOfDigits(2, 6)` | 2 | `sumOfDigits(0, 8)` |
+| `sumOfDigits(0, 8)` | Stop | Return `8` |
+
+`n % 10` gets the last digit, while `n / 10` removes it. When `n` becomes `0`, every digit has been added, so the function returns `sum`.
 
 **⚡ Time Complexity:** O(d)    
 **💾 Auxiliary Space:** O(d)
